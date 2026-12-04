@@ -31,7 +31,7 @@ adversarial library check-updates
 adversarial library install <provider>/<name> --yes
 
 # Install multiple at once
-adversarial library install google/arch-review-fast openai/arch-review --yes
+adversarial library install google/arch-review-fast-v2 openai/arch-review-v2 --yes
 
 # Get details about an evaluator before installing
 adversarial library info <provider>/<name>
@@ -106,7 +106,7 @@ Common evaluators:
 
 | Evaluator | Provider | Category | Cost/Review |
 |-----------|----------|----------|-------------|
-| arch-review | OpenAI (o1) | arch-review | ~$0.10-0.30 |
-| arch-review-fast | Google (Gemini 2.5 Flash) | arch-review | ~$0.003-0.01 |
+| arch-review-v2 | OpenAI (GPT-6.2 Sol) | arch-review | not yet measured |
+| arch-review-fast-v2 | Google (Gemini 3 Flash) | arch-review | not yet measured |
 
 See `adversarial list-evaluators` for the full, up-to-date list.

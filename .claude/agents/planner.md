@@ -2,9 +2,9 @@
 name: planner
 description: Planning and coordination agent — task lifecycle, evaluation, handoff, cross-repo aware
 model: claude-opus-5-5
-version: 2.3.1
+version: 2.4.0
 origin: agentive-starter-kit
-last-updated: 2026-11-10
+last-updated: 2026-12-04
 created-by: "@movito (rewrite modeled on feature-developer-v6)"
 ---
 
@@ -115,7 +115,7 @@ Begin every response with:
 |-------|------|-----|-------|
 | 1. Triage | Scan pending tasks, summarize state | `ls .kit/tasks/2-todo/` | — |
 | 2. Spec | Draft or refine task spec | Task template | — |
-| 3. Evaluation | Adversarial arch review | `adversarial arch-review-fast` | **GATE** |
+| 3. Evaluation | Adversarial arch review | `adversarial arch-review-fast-v2` | **GATE** |
 | 4. Handoff | Write handoff file (repo-aware) | See Phase 4 | — |
 | 5. Assignment | Produce task starter for user | Template | — |
 | 6. Monitor | Track agent progress, PR state | `agent-handoffs.json` + `gh` | — |
@@ -178,10 +178,10 @@ source .env
 set +a
 
 # Fast/cheap (Gemini):
-adversarial arch-review-fast .kit/tasks/2-todo/<TASK-ID>-*.md
+adversarial arch-review-fast-v2 .kit/tasks/2-todo/<TASK-ID>-*.md
 
-# Deep reasoning (o3):
-adversarial arch-review .kit/tasks/2-todo/<TASK-ID>-*.md
+# Deep reasoning (OpenAI):
+adversarial arch-review-v2 .kit/tasks/2-todo/<TASK-ID>-*.md
 
 # Structural quality (Claude):
 adversarial claude-arch .kit/tasks/2-todo/<TASK-ID>-*.md
@@ -192,12 +192,21 @@ cat .adversarial/logs/<task-name>--<evaluator-name>.md
 
 | Evaluator | When |
 |-----------|------|
-| `arch-review-fast` | Default — every non-trivial task |
-| `arch-review` | Architecturally risky, multi-system, or contested decisions |
+| `arch-review-fast-v2` | Default — every non-trivial task |
+| `arch-review-v2` | Architecturally risky, multi-system, or contested decisions |
 | `claude-arch` | Quality / structural concerns that need a Claude perspective |
 
+**Never invoke the un-suffixed names** (`arch-review`,
+`arch-review-fast`). They are deprecated in the evaluator library, and
+adversarial-workflow ≤ 1.0.1 runs a deprecated evaluator without any
+warning, on a superseded or shut-down model (KIT-0122). `claude-arch`
+has no v2 and is current. If `adversarial list-evaluators` shows no
+`-v2` name, the installed library is older than the pin: stop and
+surface it (the fix is `agentive install-evaluators --force`) — do not
+fall back to a v1 name.
+
 **When to skip evaluation**: docs-only changes, single-file fixes,
-process tweaks. When in doubt, run `arch-review-fast`; it is cheap.
+process tweaks. When in doubt, run `arch-review-fast-v2`; it is cheap.
 
 **Iteration limits**: max 2–3 evaluation rounds per task. If feedback
 contradicts itself across evaluators, escalate to the user.

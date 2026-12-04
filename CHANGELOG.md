@@ -108,6 +108,39 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Agent and skill bodies command the `-v2` evaluators, and a test pins
+  the names** (KIT-0122). The evaluator library never changes a published
+  evaluator in place: a new model ships under a new name and the old one
+  is marked deprecated. adversarial-workflow ≤ 1.0.1 runs a deprecated
+  evaluator without any warning, so a stale name in a body is a review
+  gate on a superseded model. Two of the names the bodies commanded,
+  `code-reviewer` and `arch-review`, ran on OpenAI o3, which OpenAI shuts
+  down on 2026-12-11.
+
+  - **Swept**: `code-reviewer` → `code-reviewer-v2`,
+    `code-reviewer-fast` → `code-reviewer-fast-v2`,
+    `arch-review` → `arch-review-v2`,
+    `arch-review-fast` → `arch-review-fast-v2`, in `planner` /
+    `planner-f5`, `feature-developer` / `feature-developer-f5`,
+    `architecture-reviewer`, the `code-review-evaluator` and `bot-triage`
+    skills, `agentive review-input`'s next-step output,
+    `docs/CROSS-REPO-PATTERN.md`, `REVIEW-PIPELINE.md`,
+    `EVALUATOR-LIBRARY-WORKFLOW.md` and the migration playbook.
+    `claude-code` and `claude-arch` have no v2 and are unchanged.
+  - **The soft "prefer `-v2`" note is now a rule**: never invoke the
+    un-suffixed names; if no `-v2` name is installed, stop and surface
+    it instead of falling back.
+  - **Guard**: `tests/test_evaluator_name_contract.py` declares the
+    evaluators the kit commands and fails when an instruction surface
+    invokes the predecessor of one (runs in CI). Where evaluators are
+    installed it also fails on any name the library marks deprecated,
+    and checks that every commanded evaluator is live in the pinned
+    install.
+  - **Costs**: the `~$0.33` figure for the deep code reviewer was
+    measured on o3. `code-reviewer-v2` is marked "not yet measured".
+  - Reaches consumer projects with the next agentive-workflow plugin
+    release; the Plugin Drift Guard is red until then, by design.
+
 - **`agentive-kit` 0.4.0** (KIT-0118, closes #144). The PyPI wheel was
   published before KIT-ADR-0030 and contains **no door** — no `agentive
   new` / `agentive adopt` — yet reported the same `agentive version` →

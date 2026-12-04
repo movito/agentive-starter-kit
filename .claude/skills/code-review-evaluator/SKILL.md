@@ -1,17 +1,17 @@
 ---
 description: How to run the adversarial code-review evaluator once local tests pass, before the PR opens
 user-invocable: false
-version: 1.9.0
+version: 1.10.0
 origin: dispatch-kit
 origin-version: 0.3.2
-last-updated: 2026-08-11
+last-updated: 2026-12-04
 created-by: "@movito with planner2"
 ---
 
 # Code-Review Evaluator
 
 Run **after local tests pass and before the PR opens**. Uses a different
-model family (o1/Gemini) to find edge-case bugs that bots and Claude miss.
+model family (OpenAI/Gemini) to find edge-case bugs that bots and Claude miss.
 
 ## Where the artifacts live — resolve this FIRST
 
@@ -210,7 +210,7 @@ noise on a strings diff), KIT-0097 (o3 oscillations across the 2.0.0
 review), KIT-0098 (trio: 14 findings, 3 accepted, 1 real miss the bot
 then caught; bots: 1-for-1). Deep evaluators reason about CODE
 semantics; prose coherence is not their instrument. Rule: prose-shaped
-diff → `code-reviewer-fast` (or `-v2`) only, `--format diff`; the deep
+diff → `code-reviewer-fast-v2` only, `--format diff`; the deep
 tier stays for logic diffs. Note the skip in the review record with
 this section as the citation.
 
@@ -250,9 +250,9 @@ Include:
 
 ### Discover installed evaluators first
 
-Availability varies per install, and v2 variants exist for some
-evaluators but not others (e.g. `code-reviewer-fast-v2` exists while
-`code-reviewer` has no v2). List what is actually installed before
+Availability varies per install: `code-reviewer-v2` needs evaluator
+library ≥ v0.11.0, and not every evaluator has a v2 (`claude-code`
+does not, and is current). List what is actually installed before
 choosing:
 
 ```bash
@@ -261,19 +261,28 @@ adversarial list-evaluators
 ls .adversarial/evaluators/*/
 ```
 
-Prefer a `-v2` variant wherever one is installed; v1 names are
-deprecated in the evaluator library.
+**Never invoke the un-suffixed names** (`code-reviewer`,
+`code-reviewer-fast`). They are deprecated in the evaluator library,
+and adversarial-workflow ≤ 1.0.1 runs a deprecated evaluator without
+any warning, on a superseded or shut-down model. KIT-0122: a full
+Gate 5 pass ran on deprecated `code-reviewer-fast` and was only
+noticed in retro metrics; `code-reviewer` ran on OpenAI o3, which
+OpenAI shuts down on 2026-12-11. If no `-v2` name is listed, the
+installed library is older than the pin: stop and surface it (the fix
+is `agentive install-evaluators --force`) — do not fall back to a v1
+name.
 
 ### Available evaluators
 
 | Command | Model | Focus | Cost | API Key Env Var |
 |---------|-------|-------|------|-----------------|
-| `adversarial code-reviewer-fast` | Gemini Flash | Quick correctness gate | ~$0.004/run | `GEMINI_API_KEY` |
-| `adversarial code-reviewer` | OpenAI o3 | Deep adversarial, edge cases | ~$0.33/run | `OPENAI_API_KEY` |
+| `adversarial code-reviewer-fast-v2` | Gemini 3 Flash | Quick correctness gate | ~$0.004/run | `GEMINI_API_KEY` |
+| `adversarial code-reviewer-v2` | OpenAI GPT-6.2 Sol | Deep adversarial, edge cases | not yet measured (its o3 predecessor: ~$0.33/run) | `OPENAI_API_KEY` |
 | `adversarial claude-code` | Claude Sonnet | Security, data handling | ~$0.05/run | `ANTHROPIC_API_KEY` |
 
-**Cross-repo evaluator trio (recommended)**: run `code-reviewer-fast` on
-every PR as a fast gate, add `code-reviewer` for non-trivial changes, and
+**Cross-repo evaluator trio (recommended)**: run `code-reviewer-fast-v2`
+on every PR as a fast gate, add `code-reviewer-v2` for non-trivial
+changes, and
 add `claude-code` for security-sensitive code. Each model catches
 different classes of issues with minimal overlap (validated empirically
 across projects: distinct models surface largely non-overlapping findings).
@@ -298,14 +307,14 @@ gap to the operator instead.
 If the required API key is missing, fall back **within the tier the change
 shape allows** — never upward. On a prose-dominated diff the tier is
 fast-only, so a missing fast-tier key means the gate is blocked (see
-below); it does NOT license `code-reviewer` or `claude-code` as
+below); it does NOT license `code-reviewer-v2` or `claude-code` as
 substitutes. Reaching the deep tier through a degraded path is still
 reaching the deep tier — the spend the prose rule exists to avoid, now
 arrived at by accident rather than by decision.
 
 Substitution is legitimate only sideways: another evaluator **in the same
-tier** whose provider key IS set (e.g. a `-v2` variant of the same
-evaluator). Record which evaluator actually ran and why the intended one
+tier** whose provider key IS set (check `adversarial list-evaluators`;
+never a deprecated v1 name). Record which evaluator actually ran and why the intended one
 did not — a review record that names an evaluator nobody ran is a false
 claim about the gate.
 
@@ -367,8 +376,8 @@ mode — never a silent partial trio:
 
    ```text
    Mode: degraded single-key (only GEMINI_API_KEY present) —
-   code-reviewer-fast only + self-review checklist; code-reviewer and
-   claude-code not run.
+   code-reviewer-fast-v2 only + self-review checklist; code-reviewer-v2
+   and claude-code not run.
    ```
 
 Gate 5 is unchanged: a review record is still required, and a degraded
@@ -379,10 +388,10 @@ to service presence).
 
 ```bash
 # Fast gate (every PR)
-adversarial code-reviewer-fast .adversarial/inputs/<TASK-ID>-code-review-input.md
+adversarial code-reviewer-fast-v2 .adversarial/inputs/<TASK-ID>-code-review-input.md
 
 # Deep adversarial (non-trivial PRs)
-adversarial code-reviewer .adversarial/inputs/<TASK-ID>-code-review-input.md
+adversarial code-reviewer-v2 .adversarial/inputs/<TASK-ID>-code-review-input.md
 
 # Security focus (security-sensitive code)
 adversarial claude-code .adversarial/inputs/<TASK-ID>-code-review-input.md
@@ -395,7 +404,7 @@ larger than ~700 lines and waits for stdin. In a non-TTY context (sub-agent,
 CI, automation), the prompt hangs indefinitely. Pipe `yes` in to bypass:
 
 ```bash
-echo y | ADVERSARIAL_UNATTENDED=1 adversarial code-reviewer-fast .adversarial/inputs/<TASK-ID>-code-review-input.md
+echo y | ADVERSARIAL_UNATTENDED=1 adversarial code-reviewer-fast-v2 .adversarial/inputs/<TASK-ID>-code-review-input.md
 ```
 
 Belt-and-braces (final resolution 2026-07-17): multiple adversarial
@@ -422,8 +431,8 @@ swept into the next commit.
 Output lands in `.adversarial/logs/`, one file per evaluator:
 
 ```bash
-cat .adversarial/logs/<TASK-ID>-code-review-input--code-reviewer-fast.md
-cat .adversarial/logs/<TASK-ID>-code-review-input--code-reviewer.md
+cat .adversarial/logs/<TASK-ID>-code-review-input--code-reviewer-fast-v2.md
+cat .adversarial/logs/<TASK-ID>-code-review-input--code-reviewer-v2.md
 cat .adversarial/logs/<TASK-ID>-code-review-input--claude-code.md
 ```
 
@@ -440,9 +449,9 @@ cat .adversarial/logs/<TASK-ID>-code-review-input--claude-code.md
 > | Vocabulary | Evaluators | Examples |
 > |---|---|---|
 > | `APPROVED` / `NEEDS_REVISION` / `REJECT` | majority | `claude-adversarial`, `mistral-adversarial`, `gpt55-synthesis` |
-> | `APPROVED` / `REVISION_SUGGESTED` | several | `arch-review`, `arch-review-fast`, `mistral-arch` |
+> | `APPROVED` / `REVISION_SUGGESTED` | several | `arch-review-v2`, `arch-review-fast-v2`, `mistral-arch` |
 > | `APPROVED` / `REJECT` (no middle) | several | `claude-code`, `gemini-code`, `gpt5-codex` |
-> | `PASS` / `CONCERNS` / `FAIL` | three | `code-reviewer`, `code-reviewer-fast(-v2)` |
+> | `PASS` / `CONCERNS` / `FAIL` | the code-reviewer family | `code-reviewer-v2`, `code-reviewer-fast-v2` |
 >
 > The recommended trio itself spans two vocabularies (`claude-code`
 > emits APPROVED/REJECT). **Read each log and interpret the verdict;

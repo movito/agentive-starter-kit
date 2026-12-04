@@ -1,10 +1,10 @@
 ---
 description: How to triage, reply to, and resolve automated review comments from BugBot and CodeRabbit
 user-invocable: false
-version: 1.2.0
+version: 1.2.1
 origin: dispatch-kit
 origin-version: 0.3.2
-last-updated: 2026-08-15
+last-updated: 2026-12-04
 created-by: "@movito with planner2"
 ---
 
@@ -138,7 +138,7 @@ Reference knowledge for triaging automated review comments. Use `/triage-threads
 
 ## Evaluator + CodeRabbit Convergence
 
-When an adversarial evaluator finding (e.g., `code-reviewer`, `code-reviewer-fast`)
+When an adversarial evaluator finding (e.g., `code-reviewer-v2`, `code-reviewer-fast-v2`)
 and a CodeRabbit (or BugBot) finding target the **same underlying issue**, treat
 the fix as **confirmed from two independent sources**. Rather than solving it
 twice:
