@@ -138,6 +138,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     install.
   - **Costs**: the `~$0.33` figure for the deep code reviewer was
     measured on o3. `code-reviewer-v2` is marked "not yet measured".
+  - **Evaluator library pin `v0.10.0` → `v0.11.0`**
+    (`.adversarial/config.yml`, its packaged copy and the pyproject
+    mirror). v0.11.0 is the release that ships `code-reviewer-v2` and
+    `arch-review-v2`. Existing projects pick them up with
+    `agentive install-evaluators --force` after bumping their own pin.
   - Reaches consumer projects with the next agentive-workflow plugin
     release; the Plugin Drift Guard is red until then, by design.
 

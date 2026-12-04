@@ -62,4 +62,4 @@ test_command: pytest tests/ -v
 # pyproject.toml's by hand — an inert key that silently disagrees with
 # the live one is worse than no key at all (CodeRabbit round 1).
 adversarial_cli_version: "1.0.1"        # PyPI dist — uv tool install adversarial-workflow
-evaluator_library_version: "v0.10.0"    # git tag — KIT-0079 moves the reader here
+evaluator_library_version: "v0.11.0"    # git tag — KIT-0079 moves the reader here
