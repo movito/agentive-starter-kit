@@ -78,7 +78,7 @@ Output:
 
 Next steps:
   set -a && source .env && set +a
-  echo y | ADVERSARIAL_UNATTENDED=1 adversarial code-reviewer-fast \
+  echo y | ADVERSARIAL_UNATTENDED=1 adversarial code-reviewer-fast-v2 \
 .adversarial/inputs/<TASK-ID>-code-review-input.md
   # Belt-and-braces for the large-input confirm across ALL installed builds
   # (PyPI 1.0.1 reads stdin; the editable dev build reads the env flag).
@@ -409,11 +409,9 @@ def main(argv: list[str] | None = None) -> None:
     else:
         pipe_y = ""
     print("  set -a && source .env && set +a")
-    print(
-        f"  {pipe_y}adversarial code-reviewer-fast {output_file}  # fast gate (~$0.01)"
-    )
-    print(f"  {pipe_y}adversarial code-reviewer {output_file}       # deep (~$0.33)")
-    print(f"  {pipe_y}adversarial claude-code {output_file}         # security")
+    print(f"  {pipe_y}adversarial code-reviewer-fast-v2 {output_file}  # fast gate")
+    print(f"  {pipe_y}adversarial code-reviewer-v2 {output_file}       # deep")
+    print(f"  {pipe_y}adversarial claude-code {output_file}            # security")
     sys.exit(0)
 
 

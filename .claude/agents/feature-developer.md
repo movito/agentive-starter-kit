@@ -2,9 +2,9 @@
 name: feature-developer
 description: Feature implementation specialist — gated workflow with inline CI/bot monitoring
 model: claude-opus-5-5
-version: 2.8.1
+version: 2.9.0
 origin: agentive-starter-kit
-last-updated: 2026-11-10
+last-updated: 2026-12-04
 created-by: "@movito (canonicalized from feature-developer-v6 v1.2.0 + v7 v2.1.1 local config)"
 ---
 
@@ -381,7 +381,7 @@ or use the `/code-review-evaluator` skill.
 > from assumption, and they reconstruct the PRE-fix state (KIT-0069:
 > trio 0-for-7; KIT-0073: 0-for-8 — two sweeps, two shutouts, while
 > bots went 3-for-4 tree-grounded). For such PRs: run
-> **code-reviewer-fast ONLY** as the Gate 5 record (planner decision
+> **code-reviewer-fast-v2 ONLY** as the Gate 5 record (planner decision
 > 2026-07-28 — the deep evaluator's spend buys nothing here), NEVER
 > action a finding without reproducing it against the tree, and tell
 > the planner the PR needs **tree-grounded verification before
@@ -447,7 +447,7 @@ input file both live there, and the previous call's directory is gone:
 
 > **Not three unconditional commands — pick the tier first.** The
 > prose-sweep exception above governs this block: on a PROSE-DOMINATED
-> diff run **only** the first line (`code-reviewer-fast`) and record the
+> diff run **only** the first line (`code-reviewer-fast-v2`) and record the
 > deep-tier skip in the review record. Run all three only on a
 > logic-shaped change. The table below is the menu; the tier rule is what
 > selects from it.
@@ -460,21 +460,27 @@ input file both live there, and the previous call's directory is gone:
 
 ```bash
 # Every shape — the fast gate:
-bash -c 'cd "$PLANNING" && set -a && . ./.env && set +a && adversarial code-reviewer-fast .adversarial/inputs/<TASK-ID>-code-review-input.md'
+bash -c 'cd "$PLANNING" && set -a && . ./.env && set +a && adversarial code-reviewer-fast-v2 .adversarial/inputs/<TASK-ID>-code-review-input.md'
 
 # Logic-shaped changes ONLY (skip on prose sweeps — say so in the record):
-bash -c 'cd "$PLANNING" && set -a && . ./.env && set +a && adversarial code-reviewer .adversarial/inputs/<TASK-ID>-code-review-input.md'
+bash -c 'cd "$PLANNING" && set -a && . ./.env && set +a && adversarial code-reviewer-v2 .adversarial/inputs/<TASK-ID>-code-review-input.md'
 bash -c 'cd "$PLANNING" && set -a && . ./.env && set +a && adversarial claude-code .adversarial/inputs/<TASK-ID>-code-review-input.md'
 ```
 
 | Evaluator | Cost class | When to use |
 |-----------|-----------|-------------|
-| `code-reviewer-fast` | ~$0.01 | Every PR (fast gate) |
-| `code-reviewer` | ~$0.33 | Non-trivial / complex changes |
+| `code-reviewer-fast-v2` | ~$0.01 | Every PR (fast gate) |
+| `code-reviewer-v2` | not yet measured (its o3 predecessor: ~$0.33) | Non-trivial / complex changes |
 | `claude-code` | ~$0.05 | Security or data handling |
 
-Prefer the `-v2` evaluator variants where the installed library
-provides them; v1 names are deprecated.
+**Never invoke the un-suffixed names** (`code-reviewer`,
+`code-reviewer-fast`). They are deprecated in the evaluator library, and
+adversarial-workflow ≤ 1.0.1 runs a deprecated evaluator without any
+warning, on a superseded or shut-down model (KIT-0122). `claude-code`
+has no v2 and is current. If `adversarial list-evaluators` shows no
+`-v2` name, the installed library is older than the pin: stop and
+surface it (the fix is `agentive install-evaluators --force`) — do not
+fall back to a v1 name.
 
 ### Step 3 — Triage and persist
 

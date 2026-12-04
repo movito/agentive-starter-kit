@@ -19,7 +19,7 @@ ones structurally cannot:
 
 | Stage | What runs | Trigger | Cost class |
 |-------|-----------|---------|------------|
-| Spec time | Adversarial evaluators (`arch-review-fast` / `arch-review` / `claude-arch`) | Planner, per evaluation policy | ¢–$ per run |
+| Spec time | Adversarial evaluators (`arch-review-fast-v2` / `arch-review-v2` / `claude-arch`) | Planner, per evaluation policy | ¢–$ per run |
 | Implementation time, Tier 1 | Harness-native `/code-review` on the branch diff; `/security-review` when flagged | **Default-on** (code review); flag-triggered (security) | One session pass |
 | Implementation time, Tier 2 | Kit reviewer agents as **background read-only subagents** (`code-reviewer`; `architecture-reviewer` / `security-reviewer` / `document-reviewer` when flagged) | fd MAY spawn after local tests pass; flags gate the specialists. Spawn contract: **KIT-ADR-0036 §4** | Parallel subagent tokens |
 | Implementation time, Tier 3 | Deep-review workflow: multi-lens fan-out + adversarial verification | **Opt-in only** (see Escalation) · *lands in KIT-0116 Phase 3* | Many agents — explicit budget |
@@ -64,7 +64,7 @@ enthusiasm. Three measured axes:
    on prose-dominated or deletion-heavy diffs the evaluator trio went
    0-for-17 while bots went 11-for-14 — diff-only evaluator input makes
    models reconstruct unchanged regions from assumption. Prose sweeps
-   get `code-reviewer-fast` only plus **tree-grounded verification**;
+   get `code-reviewer-fast-v2` only plus **tree-grounded verification**;
    deep evaluator passes buy nothing there (code-review-evaluator
    skill, "Prose-sweep exception").
 2. **Change risk** (the classic axis): new functions, external

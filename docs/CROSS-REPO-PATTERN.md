@@ -187,7 +187,7 @@ source it before running:
 
 ```bash
 set -a && source .env && set +a
-adversarial arch-review-fast .kit/tasks/2-todo/TASK-FILE.md
+adversarial arch-review-fast-v2 .kit/tasks/2-todo/TASK-FILE.md
 ```
 
 ## Conventions
@@ -326,12 +326,12 @@ agentive review-input <TASK-ID>
 
 # 2. Load API keys and run the evaluators.
 set -a && source .env && set +a
-adversarial code-reviewer-fast .adversarial/inputs/<TASK-ID>-code-review-input.md
-adversarial code-reviewer      .adversarial/inputs/<TASK-ID>-code-review-input.md
-adversarial claude-code        .adversarial/inputs/<TASK-ID>-code-review-input.md
+adversarial code-reviewer-fast-v2 .adversarial/inputs/<TASK-ID>-code-review-input.md
+adversarial code-reviewer-v2      .adversarial/inputs/<TASK-ID>-code-review-input.md
+adversarial claude-code           .adversarial/inputs/<TASK-ID>-code-review-input.md
 
 # 3. Results land in .adversarial/logs/<TASK-ID>-*.md
-# 4. Concatenate all evaluator outputs (fast + o3 + claude-code) into
+# 4. Concatenate all evaluator outputs (fast + deep + claude-code) into
 #    one review artifact tracked in git. An array + nullglob is used
 #    because `cp glob dest.md` would fail when the glob matches more
 #    than one file, and we want to fail fast if it matches zero
@@ -378,8 +378,8 @@ outside the reviewed range.
 
 | Evaluator | Model | Focus | Cost | When to use |
 |-----------|-------|-------|------|-------------|
-| `code-reviewer-fast` | Gemini Flash | Quick correctness gate | ~$0.01 | Every PR |
-| `code-reviewer` | OpenAI o3 | Deep adversarial, edge cases | ~$0.33 | Non-trivial / complex changes |
+| `code-reviewer-fast-v2` | Gemini 3 Flash | Quick correctness gate | ~$0.01 | Every PR |
+| `code-reviewer-v2` | OpenAI GPT-6.2 Sol | Deep adversarial, edge cases | not yet measured (its o3 predecessor: ~$0.33) | Non-trivial / complex changes |
 | `claude-code` | Claude Sonnet | Security, data handling | ~$0.05 | Security-sensitive code |
 
 Each model surfaces a different class of findings with minimal overlap.
@@ -387,9 +387,13 @@ ID2-0002 validated this empirically: o3 caught a latent non-array crash
 the bots missed, `claude-code` raised security concerns the others didn't,
 and `code-reviewer-fast` was cheap enough to run on every task.
 
-Where the evaluator library ≥ v0.10.0 is installed, prefer the `-v2`
-variants (`code-reviewer-fast-v2`, etc.) — they pin explicit model IDs
-instead of floating tags. The v1 names are deprecated upstream.
+Never invoke the un-suffixed names (`code-reviewer`,
+`code-reviewer-fast`, `arch-review`, `arch-review-fast`). They are
+deprecated upstream, and adversarial-workflow ≤ 1.0.1 runs a deprecated
+evaluator without any warning, on a superseded or shut-down model
+(`code-reviewer` and `arch-review` ran on OpenAI o3, which is shut down
+on 2026-12-11). `code-reviewer-v2` and `arch-review-v2` need evaluator
+library ≥ v0.11.0; the `-fast-v2` pair has shipped since v0.10.0.
 
 ### Single-repo fallback
 

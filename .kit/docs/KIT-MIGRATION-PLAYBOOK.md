@@ -402,7 +402,7 @@ pre-commit run --all-files
 ```bash
 adversarial list-evaluators
 # If evaluators are installed, run one:
-adversarial evaluate --evaluator arch-review-fast .kit/tasks/1-backlog/SOME-TASK.md
+adversarial evaluate --evaluator arch-review-fast-v2 .kit/tasks/1-backlog/SOME-TASK.md
 ```
 
 ### 4. Verify no stale references
